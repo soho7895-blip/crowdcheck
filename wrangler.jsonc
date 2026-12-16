@@ -18,8 +18,9 @@
     }
   ],
   "vars": {
-    // "true" while the app is registered on Pi Testnet / tested in sandbox.minepi.com
-    "SANDBOX": "true",
+    // Pi Next accepts Mainnet apps, so production runs with sandbox off.
+    // Set "true" only for a Testnet app opened through sandbox.minepi.com.
+    "SANDBOX": "false",
     // Price in Pi for featuring an app for FEATURE_DAYS days
     "FEATURE_PRICE_PI": "1",
     "FEATURE_DAYS": "7",

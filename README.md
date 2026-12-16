@@ -76,13 +76,14 @@ repository secrets exist:
 - `VALIDATION_KEY` (Developer Portal → checklist → domain verification)
 
 `scripts/deploy.sh` creates the D1 database on first run, applies migrations, deploys, and sets the secrets
-(`SESSION_SECRET` is generated once). Set `SANDBOX` in `wrangler.jsonc` to `"false"` for the Mainnet app.
+(`SESSION_SECRET` is generated once). Pi Next takes Mainnet apps, so `SANDBOX` is `"false"`; set it to `"true"`
+only when you point a Testnet app at this deployment and test through `sandbox.minepi.com`.
 
 ## Settings
 
 | Var | Default | |
 | --- | --- | --- |
-| `SANDBOX` | `"true"` | passed to `Pi.init` |
+| `SANDBOX` | `"false"` | passed to `Pi.init` |
 | `FEATURE_PRICE_PI` | `"1"` | price of one feature period |
 | `FEATURE_DAYS` | `"7"` | days per feature period (periods stack) |
 | `PI_API_BASE` | `https://api.minepi.com` | |
