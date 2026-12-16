@@ -1,0 +1,92 @@
+# Crowdcheck
+
+**Pioneers test Pi apps. Developers fix what matters.**
+
+Crowdcheck is a public feedback board for apps in the Pi ecosystem. Developers list an app and say what they
+want tested. Pioneers try it and post bug reports, ideas and praise, and upvote the ones they hit too ("me too").
+Developers reply, mark reports Confirmed / Fixed / Won't fix, and award **helpful points** to testers whose reports
+helped. A **Top testers** board makes good testing visible.
+
+Built for the [Pi Next Hackathon](https://minepi.com/pi-next/).
+
+## How Pi is used
+
+| Pi feature | Where |
+| --- | --- |
+| **Pi Authentication** (`Pi.authenticate(['username','payments'])`) | The only way to sign in. Asked for only when someone writes, votes, lists an app or pays. The server checks every access token with Pi's `/v2/me` before it issues its own session. |
+| **Pi Payments** (user-to-app) | A developer can pay Pi to **feature** their app at the top of the board for 7 days (price is a setting, default 1 Pi). The server checks the payment with Pi (user, amount, purpose, app ownership) before it approves, and completes it with the blockchain txid. Interrupted payments are finished or cancelled from Pi's own record. |
+| **PiNet friendly** | Every page can be read without signing in, so people outside Pi Browser can browse apps and reports. Pi sign-in starts only on an action. |
+
+No email, phone, wallet address or other personal data is collected. See [`public/privacy.html`](public/privacy.html).
+
+## Architecture
+
+```
+Pi Browser ──> Cloudflare Worker (src/worker.ts) ──> Pi Platform API (api.minepi.com/v2)
+   │  static files (public/)          │
+   │  SPA (web/src/app.ts)            └──> Cloudflare D1 (SQLite): users, apps, reports, votes, payments
+```
+
+- `src/worker.ts`: JSON API and payment handling. `src/pi.ts`: Platform API client. `src/session.ts`: HMAC session tokens.
+- `web/src/app.ts`: dependency-free TypeScript SPA (hash routes), bundled with esbuild to `public/app.js`.
+- `migrations/`: D1 schema.
+
+### API
+
+| Method | Path | Auth | |
+| --- | --- | --- | --- |
+| GET | `/api/config` | – | sandbox flag, feature price/days, categories |
+| POST | `/api/auth/signin` | – | `{accessToken}` from `Pi.authenticate`, verified with `/v2/me` |
+| GET | `/api/apps?q=&category=` | – | featured first, then most recently active |
+| POST / PUT | `/api/apps`, `/api/apps/:id` | ✓ | list (max 3 per developer) / edit own app |
+| GET | `/api/apps/:id` | optional | app + reports |
+| POST | `/api/apps/:id/reports` | ✓ | bug / idea / praise, optional 1–5 rating; owners can't review their own app |
+| POST | `/api/reports/:id/vote` | ✓ | toggle "me too" |
+| POST | `/api/reports/:id/respond` | owner | status, public reply, helpful (+3 points) |
+| GET | `/api/me`, `/api/leaderboard` | ✓ / – | |
+| POST | `/api/payments/{approve,complete,incomplete,cancelled}` | ✓ | Pi payment callbacks |
+| GET | `/validation-key.txt` | – | Pi Developer Portal domain verification |
+
+## Run it
+
+```bash
+npm install
+npm test            # 14 tests: API + payments against a fake Pi Platform API, and the UI in jsdom
+npm run dev         # local Worker + local D1 on http://localhost:8787
+```
+
+Put local secrets in `.dev.vars`:
+
+```
+PI_API_KEY=your-server-api-key
+SESSION_SECRET=any-long-random-string
+VALIDATION_KEY=key-from-developer-portal
+```
+
+To try sign-in and payments, register the app in the Pi Developer Portal (Pi Browser → `develop.pinet.com`),
+set the development URL to `http://localhost:8787`, and open the Sandbox URL from the app checklist.
+
+## Deploy
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the tests on every push and deploys `main` to Cloudflare once these
+repository secrets exist:
+
+- `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers", plus D1 edit) and `CLOUDFLARE_ACCOUNT_ID`
+- `PI_API_KEY` (Developer Portal → your app → API Key)
+- `VALIDATION_KEY` (Developer Portal → checklist → domain verification)
+
+`scripts/deploy.sh` creates the D1 database on first run, applies migrations, deploys, and sets the secrets
+(`SESSION_SECRET` is generated once). Set `SANDBOX` in `wrangler.jsonc` to `"false"` for the Mainnet app.
+
+## Settings
+
+| Var | Default | |
+| --- | --- | --- |
+| `SANDBOX` | `"true"` | passed to `Pi.init` |
+| `FEATURE_PRICE_PI` | `"1"` | price of one feature period |
+| `FEATURE_DAYS` | `"7"` | days per feature period (periods stack) |
+| `PI_API_BASE` | `https://api.minepi.com` | |
+
+## License
+
+MIT

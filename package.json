@@ -1,20 +1,24 @@
 {
   "name": "crowdcheck",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Pioneers test Pi apps and report bugs and ideas; developers reply, fix and reward helpful testers.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node web/build.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p web",
+    "test": "vitest run",
+    "dev": "node web/build.mjs && wrangler d1 migrations apply crowdcheck --local && wrangler dev",
+    "deploy": "node web/build.mjs && bash scripts/deploy.sh"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261214.1",
     "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
     "miniflare": "^4.20260730.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.175.0"
-  }
+  },
+  "private": true,
+  "type": "module"
 }
