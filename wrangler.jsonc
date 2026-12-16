@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "crowdcheck",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-08-01",
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/validation-key.txt"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "crowdcheck",
+      "database_id": "REPLACED_BY_SETUP_SCRIPT",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // "true" while the app is registered on Pi Testnet / tested in sandbox.minepi.com
+    "SANDBOX": "true",
+    // Price in Pi for featuring an app for FEATURE_DAYS days
+    "FEATURE_PRICE_PI": "1",
+    "FEATURE_DAYS": "7",
+    "PI_API_BASE": "https://api.minepi.com"
+  }
+  // Secrets (wrangler secret put): PI_API_KEY, SESSION_SECRET, VALIDATION_KEY
+}
