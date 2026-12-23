@@ -22,14 +22,21 @@ No email, phone, wallet address or other personal data is collected. See [`publi
 ## Architecture
 
 ```
-Pi Browser ──> Cloudflare Worker (src/worker.ts) ──> Pi Platform API (api.minepi.com/v2)
+Pi Browser ──> API (src/worker.ts) ──> Pi Platform API (api.minepi.com/v2)
    │  static files (public/)          │
-   │  SPA (web/src/app.ts)            └──> Cloudflare D1 (SQLite): users, apps, reports, votes, payments
+   │  SPA (web/src/app.ts)            └──> SQLite: users, apps, reports, votes, payments
 ```
+
+The same API code runs on two hosts:
+
+- **Netlify** (live deployment): `netlify/functions/api.mts` runs the API with SQLite (sql.js) kept in one Netlify Blob.
+  Each write is saved with an ETag check and retried on conflict, so concurrent writes are never lost
+  (`src/netlify-core.ts`, `src/sqlite-d1.ts`).
+- **Cloudflare Workers + D1**: `wrangler.jsonc`, `scripts/deploy.sh`.
 
 - `src/worker.ts`: JSON API and payment handling. `src/pi.ts`: Platform API client. `src/session.ts`: HMAC session tokens.
 - `web/src/app.ts`: dependency-free TypeScript SPA (hash routes), bundled with esbuild to `public/app.js`.
-- `migrations/`: D1 schema.
+- `migrations/`: SQLite schema (copied to `src/schema.ts` by `scripts/gen-schema.mjs`).
 
 ### API
 
@@ -66,7 +73,15 @@ VALIDATION_KEY=key-from-developer-portal
 To try sign-in and payments, register the app in the Pi Developer Portal (Pi Browser → `develop.pinet.com`),
 set the development URL to `http://localhost:8787`, and open the Sandbox URL from the app checklist.
 
-## Deploy
+## Deploy on Netlify
+
+1. Import the GitHub repository in Netlify. `netlify.toml` sets the build (`npm run build`, publish `public/`, functions in `netlify/functions`).
+2. Add the environment variable `PI_API_KEY` (Developer Portal → your app → Settings → API key).
+3. Put the domain validation key from the Developer Portal in `public/validation-key.txt`.
+
+The session secret is generated on first use and kept in Netlify Blobs; set `SESSION_SECRET` to override it.
+
+## Deploy on Cloudflare
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the tests on every push and deploys `main` to Cloudflare once these
 repository secrets exist:

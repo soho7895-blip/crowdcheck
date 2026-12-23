@@ -38,7 +38,7 @@ export function newPayment(id: string, uid: string, amount: number, metadata: Re
   };
 }
 
-async function fakePi(req: Request): Promise<Response> {
+export async function fakePi(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const auth = req.headers.get("Authorization") ?? "";
   calls.push(`${req.method} ${url.pathname}`);
