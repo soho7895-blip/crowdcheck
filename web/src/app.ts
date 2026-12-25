@@ -85,6 +85,28 @@ function ago(sec: number): string {
   return `${Math.floor(d / 86400)}d ago`;
 }
 
+// Crowdcheck never navigates away from itself (Pi Mainnet listing rules
+// discourage external redirects). Testers copy the app's link and open it
+// in Pi Browser themselves.
+function appLinkBox(url: string): HTMLElement {
+  const field = h("input", { class: "grow", readonly: true, value: url, "aria-label": "App link" }) as HTMLInputElement;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      field.select();
+      document.execCommand("copy");
+    }
+    toast("Link copied. Open it in Pi Browser to test the app.");
+  };
+  return h(
+    "div",
+    { class: "linkbox" },
+    h("div", { class: "muted small" }, "To test, open this link in Pi Browser"),
+    h("div", { class: "row gap" }, field, h("button", { class: "btn small", type: "button", onclick: copy }, "Copy link")),
+  );
+}
+
 function toast(msg: string, kind: "ok" | "error" = "ok") {
   const t = h("div", { class: `toast ${kind}`, role: "status" }, msg);
   document.body.append(t);
@@ -630,8 +652,8 @@ async function appView(id: number) {
         h("span", {}, `${app.report_count} reports`),
         h("span", { class: "ok" }, `${app.fixed_count} fixed`),
         app.avg_rating ? h("span", {}, `★ ${app.avg_rating}`) : null,
-        h("a", { class: "btn small", href: app.url, target: "_blank", rel: "noopener" }, "Open app"),
       ),
+      appLinkBox(app.url),
     ),
     featureBtn,
     app.is_owner ? null : reportForm(app, refresh),
