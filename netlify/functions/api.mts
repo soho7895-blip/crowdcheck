@@ -1,7 +1,11 @@
+import { createRequire } from "node:module";
 import { getStore } from "@netlify/blobs";
 import initSqlJs from "sql.js/dist/sql-wasm-inline.js";
 import { makeHandler, type Vars } from "../../src/netlify-core";
 
+// sql.js loads Node's fs with require(); an ESM bundle has no require, so provide one first.
+const g = globalThis as { require?: NodeRequire };
+g.require ??= createRequire(import.meta.url);
 const sqlReady = initSqlJs();
 
 function vars(): Vars {
