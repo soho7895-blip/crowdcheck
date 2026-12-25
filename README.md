@@ -19,6 +19,11 @@ Built for the [Pi Next Hackathon](https://minepi.com/pi-next/).
 
 No email, phone, wallet address or other personal data is collected. See [`public/privacy.html`](public/privacy.html).
 
+## Demo
+
+- Video (1:47): [`docs/crowdcheck-demo.mp4`](docs/crowdcheck-demo.mp4). Recorded from a local build with sample data; Pi sign-in and payments are simulated in it, as the label in the video says.
+- Screenshots: [`docs/previews/`](docs/previews/).
+
 ## Architecture
 
 ```
