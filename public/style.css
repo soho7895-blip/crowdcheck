@@ -84,10 +84,10 @@ label input, label textarea, label select { margin-top: .3rem; font-weight: 400;
 .empty { color: var(--muted); text-align: center; padding: 1.5rem 0; }
 .center { text-align: center; }
 .line { display: flex; gap: .6rem; align-items: center; }
-.board { padding: .4rem 1rem; list-style-position: inside; }
-.board li { display: flex; gap: .7rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.board { padding: .4rem 1rem; list-style: none; counter-reset: rank; }
+.board li { counter-increment: rank; display: flex; gap: .7rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); }
 .board li:last-child { border-bottom: 0; }
-.board li::before { content: counter(list-item) "."; font-weight: 700; color: var(--muted); min-width: 1.6rem; }
+.board li::before { content: counter(rank) "."; font-weight: 700; color: var(--muted); min-width: 1.6rem; }
 .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: #fff;
   padding: .7rem 1rem; border-radius: 10px; z-index: 20; max-width: 90vw; }
 .toast.error { background: var(--bad); }
